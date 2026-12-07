@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { SiteHeader } from "@/components/layout/site-header";
 import { ShowCard } from "@/components/shows/show-card";
 import { getApplications, getShows } from "@/lib/data";
-import { getSession } from "@/lib/session";
+import { isSignedIn } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "2027 shows" };
 
 export default async function ShowsPage() {
-  const [shows, session] = await Promise.all([getShows(), getSession()]);
-  const applications = session ? await getApplications() : [];
+  const [shows, signedIn] = await Promise.all([getShows(), isSignedIn()]);
+  const applications = signedIn ? await getApplications() : [];
 
   return (
     <>
@@ -27,7 +27,7 @@ export default async function ShowsPage() {
             <li key={show.slug}>
               <ShowCard
                 show={show}
-                signedIn={session !== null}
+                signedIn={signedIn}
                 application={applications.find(
                   (application) => application.showSlug === show.slug,
                 )}

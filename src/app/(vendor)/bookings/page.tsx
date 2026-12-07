@@ -1,19 +1,17 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { BookingRow } from "@/components/bookings/booking-row";
 import { VendorProfileCard } from "@/components/bookings/vendor-profile-card";
 import { getApplications, getShows } from "@/lib/data";
-import { getSession } from "@/lib/session";
+import { requireVendor } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "My bookings" };
 
 export default async function BookingsPage() {
-  const [session, shows, applications] = await Promise.all([
-    getSession(),
+  const vendor = await requireVendor();
+  const [shows, applications] = await Promise.all([
     getShows(),
     getApplications(),
   ]);
-  if (!session) redirect("/sign-in");
 
   return (
     <main className="mx-auto w-full max-w-[1140px] flex-1 px-6 pt-10 pb-22 lg:pt-18">
@@ -33,7 +31,7 @@ export default async function BookingsPage() {
             );
           })}
         </ul>
-        <VendorProfileCard vendor={session.vendor} />
+        <VendorProfileCard vendor={vendor} />
       </div>
     </main>
   );

@@ -1,22 +1,18 @@
 import { getNotifications } from "@/lib/data";
-import { getSession } from "@/lib/session";
-import { endDemoSession } from "@/lib/session-actions";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { isSignedIn } from "@/lib/auth";
+import { SignOutButton } from "@/components/auth/sign-out-button";
+import { ButtonLink } from "@/components/ui/button";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 import { NavLinks } from "./nav-links";
 import { NotificationsMenu } from "./notifications-menu";
 
 export async function SiteHeader() {
-  const signedIn = (await getSession()) !== null;
+  const signedIn = await isSignedIn();
   const notifications = signedIn ? await getNotifications() : [];
 
   const accountAction = signedIn ? (
-    <form action={endDemoSession}>
-      <Button type="submit" variant="secondary" size="sm">
-        Sign out
-      </Button>
-    </form>
+    <SignOutButton />
   ) : (
     <ButtonLink href="/shows" size="sm">
       Apply for a table
