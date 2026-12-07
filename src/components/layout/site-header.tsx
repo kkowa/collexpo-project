@@ -25,7 +25,7 @@ export async function SiteHeader() {
 
   return (
     <header className="relative z-20 bg-page">
-      <div className="mx-auto flex h-20 max-w-[1248px] items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex min-h-20 max-w-[1248px] items-center justify-between gap-4 px-4 sm:px-6">
         <Logo />
         <div className="flex items-center gap-2 lg:gap-7">
           <nav aria-label="Main" className="hidden gap-8 lg:flex">
