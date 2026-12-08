@@ -4,17 +4,18 @@ import { useEffect, useState } from "react";
 import { BlockingDialog } from "@/components/ui/blocking-dialog";
 import { ButtonLink } from "@/components/ui/button";
 
-const HOLD_SECONDS = 10 * 60;
-
-/**
- * Display only: the countdown restarts on reload and reserves nothing. Once
- * holds are stored in PostgreSQL, pass the saved expiry time in instead.
- */
-export function HoldTimer({ floorPlanHref }: { floorPlanHref: string }) {
-  const [secondsLeft, setSecondsLeft] = useState(HOLD_SECONDS);
+/** Counts down the hold saved in the database. */
+export function HoldTimer({
+  initialSeconds,
+  floorPlanHref,
+}: {
+  initialSeconds: number;
+  floorPlanHref: string;
+}) {
+  const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
 
   useEffect(() => {
-    const expiresAt = Date.now() + HOLD_SECONDS * 1000;
+    const expiresAt = Date.now() + initialSeconds * 1000;
     const timer = setInterval(() => {
       const remaining = Math.max(
         0,
@@ -24,7 +25,7 @@ export function HoldTimer({ floorPlanHref }: { floorPlanHref: string }) {
       if (remaining === 0) clearInterval(timer);
     }, 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [initialSeconds]);
 
   const minutes = Math.floor(secondsLeft / 60);
   const seconds = String(secondsLeft % 60).padStart(2, "0");

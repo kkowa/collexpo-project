@@ -56,3 +56,13 @@ export function summariseApplication(application: Application) {
     .filter(Boolean)
     .join(" · ");
 }
+
+/** The calendar date in Sydney, as YYYY-MM-DD. */
+export function toIsoDate(date: Date) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Australia/Sydney",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}

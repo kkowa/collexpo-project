@@ -1,9 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
+import {
+  startTransition,
+  useCallback,
+  useOptimistic,
+  useRef,
+  useState,
+} from "react";
 import type { VendorNotification } from "@/types";
 import { BellIcon } from "@/components/ui/icons";
+import { markNotificationsRead } from "@/lib/actions";
 import { useDismiss } from "./use-dismiss";
 
 const KINDS: Record<
@@ -12,15 +19,16 @@ const KINDS: Record<
 > = {
   approved: { symbol: "✓", className: "bg-highlight" },
   declined: { symbol: "×", className: "bg-fg-secondary" },
+  waitlist: { symbol: "…", className: "bg-fg" },
   received: { symbol: "↑", className: "bg-info" },
 };
 
 export function NotificationsMenu({
-  initial,
+  notifications,
 }: {
-  initial: VendorNotification[];
+  notifications: VendorNotification[];
 }) {
-  const [items, setItems] = useState(initial);
+  const [items, setItems] = useOptimistic(notifications);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
@@ -58,13 +66,21 @@ export function NotificationsMenu({
               type="button"
               disabled={unread === 0}
               onClick={() =>
-                setItems(items.map((item) => ({ ...item, read: true })))
+                startTransition(async () => {
+                  setItems(items.map((item) => ({ ...item, read: true })));
+                  await markNotificationsRead();
+                })
               }
               className="text-body-s text-fg-secondary enabled:hover:text-fg disabled:opacity-50"
             >
               Mark all read
             </button>
           </div>
+          {items.length === 0 && (
+            <p className="border-t border-line p-4 text-body-s text-fg-secondary">
+              Nothing yet. Updates on your applications show up here.
+            </p>
+          )}
           <ul>
             {items.map((item) => {
               const kind = KINDS[item.kind];

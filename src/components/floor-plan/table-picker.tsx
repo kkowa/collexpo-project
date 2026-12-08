@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import type { FloorRow, Show } from "@/types";
+import { holdTables } from "@/lib/actions";
 import { formatPrice, formatShowDates, pluralTables, TABLE_TYPE_LABELS } from "@/lib/format";
 import { BackLink } from "@/components/ui/back-link";
 import { BlockingDialog } from "@/components/ui/blocking-dialog";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FloorPlanLegend } from "./floor-plan-legend";
 import { FloorPlanMap } from "./floor-plan-map";
@@ -30,6 +31,7 @@ export function TablePicker({
   const [selectedIds, setSelectedIds] = useState(initialIds);
   const [conflict, setConflict] = useState(conflictId);
   const [limitHit, setLimitHit] = useState(false);
+  const [pending, startTransition] = useTransition();
 
   const tables = rows.flatMap((row) => [...row.left, ...row.right]);
   const selected = tables.filter((table) => selectedIds.includes(table.id));
@@ -114,19 +116,20 @@ export function TablePicker({
             <span>Total</span>
             <span aria-live="polite">{formatPrice(total)}</span>
           </div>
-          {selected.length > 0 ? (
-            <ButtonLink
-              href={`/shows/${show.slug}/payment?tables=${selected.map((table) => table.id).join(",")}`}
-              prefetch={false}
-              fullWidth
-            >
-              Continue to payment →
-            </ButtonLink>
-          ) : (
-            <Button disabled fullWidth>
-              Continue to payment →
-            </Button>
-          )}
+          <Button
+            fullWidth
+            disabled={selected.length === 0 || pending}
+            onClick={() =>
+              startTransition(() =>
+                holdTables(
+                  show.slug,
+                  selected.map((table) => table.id),
+                ),
+              )
+            }
+          >
+            Continue to payment →
+          </Button>
           <p
             role="status"
             className={`mt-4 text-body-s ${limitHit ? "text-highlight" : "text-fg-secondary"}`}

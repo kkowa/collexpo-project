@@ -51,7 +51,7 @@ export interface VendorProfile {
 
 export interface VendorNotification {
   id: string;
-  kind: "approved" | "declined" | "received";
+  kind: "approved" | "waitlist" | "declined" | "received";
   title: string;
   body: string;
   meta: string;
