@@ -16,7 +16,7 @@ export function NavLinks({
         Shows
       </Link>
       <a
-        href="https://collexpogroup.com"
+        href="https://www.eventbrite.com.au/"
         target="_blank"
         rel="noreferrer"
         className={linkClass}
