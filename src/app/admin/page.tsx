@@ -48,7 +48,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   return (
     <>
       <AdminHeader>
-        <SignOutButton redirectUrl="/admin/sign-in" />
+        <SignOutButton redirectUrl="/sign-in" />
       </AdminHeader>
       <main className="mx-auto w-full max-w-[1000px] flex-1 px-6 pt-10 pb-20 lg:pt-15">
         <h1 className="type-heading text-h1 lg:text-display-l">Applications</h1>

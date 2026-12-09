@@ -45,7 +45,7 @@ export async function isAdmin() {
  */
 export async function requireAdmin() {
   const user = await currentUser();
-  if (!user) redirect("/admin/sign-in");
+  if (!user) return (await auth()).redirectToSignIn();
   if (!(await isAdmin())) redirect("/admin/no-access");
   return user;
 }

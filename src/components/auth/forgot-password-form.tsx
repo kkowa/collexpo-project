@@ -6,12 +6,14 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
+import { getAfterSignInPath } from "@/lib/return-path";
 
 type Step = "email" | "code" | "password" | "changed";
 
 const linkClass = "cursor-pointer text-info underline hover:text-fg";
 
-export function ForgotPasswordForm({ returnPath }: { returnPath: string }) {
+/** `returnPath` is the page to open afterwards, if there is one. */
+export function ForgotPasswordForm({ returnPath }: { returnPath?: string }) {
   const { signIn, errors, fetchStatus } = useSignIn();
   const router = useRouter();
   const [step, setStep] = useState<Step>("email");
@@ -23,7 +25,7 @@ export function ForgotPasswordForm({ returnPath }: { returnPath: string }) {
   const error = identifier ?? code ?? password ?? errors.global?.[0];
   const signInHref = {
     pathname: "/sign-in",
-    query: { redirect_url: returnPath },
+    query: returnPath ? { redirect_url: returnPath } : {},
   };
 
   async function sendCode(address: string) {
@@ -78,7 +80,7 @@ export function ForgotPasswordForm({ returnPath }: { returnPath: string }) {
 
     await signIn.finalize({
       navigate: ({ decorateUrl }) => {
-        const url = decorateUrl(returnPath);
+        const url = decorateUrl(getAfterSignInPath(returnPath));
         if (url.startsWith("http")) window.location.href = url;
         else router.push(url);
       },
