@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
+import { useShowLoading } from "@/lib/loading";
 import { getAfterSignInPath } from "@/lib/return-path";
 
 type Step = "email" | "code" | "password" | "changed";
@@ -21,6 +22,7 @@ export function ForgotPasswordForm({ returnPath }: { returnPath?: string }) {
   const [notice, setNotice] = useState("");
 
   const busy = fetchStatus === "fetching";
+  useShowLoading(busy);
   const { identifier, code, password } = errors.fields;
   const error = identifier ?? code ?? password ?? errors.global?.[0];
   const signInHref = {

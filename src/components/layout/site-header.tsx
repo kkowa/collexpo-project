@@ -2,6 +2,7 @@ import { getNotifications } from "@/lib/data";
 import { isAdmin, isSignedIn } from "@/lib/auth";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { ButtonLink } from "@/components/ui/button";
+import { LoadingBar } from "./loading-bar";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 import { NavLinks } from "./nav-links";
@@ -37,7 +38,7 @@ export async function SiteHeader() {
           </MobileMenu>
         </div>
       </div>
-      <div aria-hidden className="keyline h-[3px]" />
+      <LoadingBar />
     </header>
   );
 }

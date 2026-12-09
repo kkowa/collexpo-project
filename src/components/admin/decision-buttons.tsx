@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import type { ApplicationStatus } from "@/types";
 import { decideApplication, type Decision } from "@/lib/admin-actions";
 import { Button } from "@/components/ui/button";
+import { useShowLoading } from "@/lib/loading";
 
 const DECISIONS: { value: Decision; label: string }[] = [
   { value: "approved", label: "Approve" },
@@ -22,6 +23,7 @@ export function DecisionButtons({
 }) {
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
+  useShowLoading(pending);
 
   function decide(decision: Decision) {
     setError("");

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FloorPlanLegend } from "./floor-plan-legend";
 import { FloorPlanMap } from "./floor-plan-map";
+import { useShowLoading } from "@/lib/loading";
 
 interface TablePickerProps {
   show: Show;
@@ -32,6 +33,7 @@ export function TablePicker({
   const [conflict, setConflict] = useState(conflictId);
   const [limitHit, setLimitHit] = useState(false);
   const [pending, startTransition] = useTransition();
+  useShowLoading(pending);
 
   const tables = rows.flatMap((row) => [...row.left, ...row.right]);
   const selected = tables.filter((table) => selectedIds.includes(table.id));

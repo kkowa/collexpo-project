@@ -78,6 +78,41 @@
   );
 }
 
+/* Colours move to the right in a loop, starting and ending as keyline does. */
+@utility loading-bar {
+  background-image: linear-gradient(
+    to right,
+    var(--color-info),
+    var(--color-pink),
+    var(--color-info)
+  );
+  background-size: 200% 100%;
+  animation: loading-bar 1.2s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    background-image: linear-gradient(
+      to right,
+      var(--color-info),
+      var(--color-pink)
+    );
+    background-size: auto;
+    animation-name: loading-pulse;
+    animation-timing-function: ease-in-out;
+  }
+}
+
+@keyframes loading-bar {
+  to {
+    background-position-x: -200%;
+  }
+}
+
+@keyframes loading-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
 @layer base {
   html {
     color-scheme: dark;

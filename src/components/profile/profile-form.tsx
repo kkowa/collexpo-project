@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ChipGroup } from "@/components/ui/chip-group";
 import { TextField } from "@/components/ui/text-field";
+import { useShowLoading } from "@/lib/loading";
 
 const toOptions = <T extends string>(values: readonly T[]) =>
   values.map((value) => ({ value, label: value }));
@@ -23,6 +24,7 @@ export function ProfileForm({
   const [categories, setCategories] = useState(vendor?.categories ?? []);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
+  useShowLoading(pending);
 
   return (
     <Card accent="keyline" className="p-6 lg:p-8">
