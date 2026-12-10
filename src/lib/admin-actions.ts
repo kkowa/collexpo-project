@@ -48,6 +48,8 @@ export async function decideApplication(
         .where(and(isTheirs, eq(floorTables.booked, true)))
         .limit(1);
       if (booked.length > 0) {
+        // TODO: this only fires once payments set floor_tables.booked = true.
+        // Revisit when the payment flow is connected
         return "This vendor has booked tables, so their approval can't be changed here.";
       }
       await tx
