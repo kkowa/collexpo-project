@@ -8,7 +8,7 @@ import { getReturnPath } from "@/lib/return-path";
  * page goes back to it. Otherwise admins go to /admin and vendors to /shows.
  */
 export async function GET(request: NextRequest) {
-  const redirectUrl = request.nextUrl.searchParams.get("redirect_url");
+  const redirectUrl = request.nextUrl.searchParams.get("redirect_url") || null;
   if (!(await isSignedIn())) {
     redirect(`/sign-in?${request.nextUrl.searchParams}`);
   }
