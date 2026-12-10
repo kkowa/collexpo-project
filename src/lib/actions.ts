@@ -200,6 +200,10 @@ export async function holdTables(
       .update(floorTables)
       .set({ applicationId: null, heldUntil: null })
       .where(and(isMine, eq(floorTables.booked, false)));
+
+    // Safe to skip re-checking availability here only because these rows were
+    // FOR UPDATE-locked and validated against free above, in this transaction.
+
     await tx
       .update(floorTables)
       .set({
