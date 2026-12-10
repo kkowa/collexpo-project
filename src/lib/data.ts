@@ -231,6 +231,7 @@ export async function getHold(showSlug: string) {
   if (rows.length === 0) return null;
 
   return {
+    // Assumes all held tables share one expiry, which holdTables guarantees.
     secondsLeft: rows[0].secondsLeft,
     tables: rows.map(({ row, number, type }) => ({
       id: `${row}${number}`,
