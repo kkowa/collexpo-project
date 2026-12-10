@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { SignOutButton } from "@/components/auth/sign-out-button";
-import { isAdmin, isSignedIn } from "@/lib/auth";
+import { isAdminNow, isSignedIn } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "No admin access",
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default async function NoAccessPage() {
   if (!(await isSignedIn())) redirect("/sign-in?redirect_url=/admin");
   // The role may have been granted since they were sent here.
-  if (await isAdmin()) redirect("/admin");
+  if (await isAdminNow()) redirect("/admin");
 
   return (
     <>

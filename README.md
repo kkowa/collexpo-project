@@ -53,6 +53,11 @@ Before opening a pull request, run `npm run typecheck`, `npm run lint` and
   heading to. Otherwise, admins go to `/admin` and vendors go to `/shows`.
 - To make someone an admin, open their user in the
   Clerk Dashboard and set their **public** metadata to `{ "role": "admin" }`.
+- So the site header can tell admins apart without calling Clerk on every page,
+  add the role to the session token: in the Clerk Dashboard, open
+  **Sessions → Customize session token** and set it to
+  `{ "metadata": "{{user.public_metadata}}" }`. Without this it still works,
+  but each signed-in page makes an extra call to Clerk.
 
 Every vendor page calls `requireSignIn()` or `requireVendor()`, and every admin
 page calls `requireAdmin()`, all from `src/lib/auth.ts`.
