@@ -1,5 +1,6 @@
 "use server";
 
+import { clerkClient } from "@clerk/nextjs/server";
 import { and, eq, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { z } from "zod";
@@ -63,5 +64,15 @@ export async function decideApplication(
   });
 
   if (error) return { error };
+  refresh();
+}
+
+/** Marks this admin's notifications read, up to now. */
+export async function markAdminNotificationsRead(): Promise<void> {
+  const admin = await requireAdmin();
+  const clerk = await clerkClient();
+  await clerk.users.updateUserMetadata(admin.id, {
+    privateMetadata: { notificationsReadAt: new Date().toISOString() },
+  });
   refresh();
 }

@@ -1,9 +1,10 @@
 import "server-only";
 import { clerkClient } from "@clerk/nextjs/server";
-import { and, asc, count, desc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { applications, shows, vendors } from "@/db/schema";
-import type { ApplicationStatus } from "@/types";
+import type { AdminNotification, ApplicationStatus } from "@/types";
+import { formatDate, toIsoDate } from "./format";
 import { requireAdmin } from "./auth";
 
 // Reads across all vendors, so each one checks for an admin itself.
@@ -90,4 +91,128 @@ async function getContacts(vendorIds: string[]) {
       { name: user.fullName, email: user.primaryEmailAddress?.emailAddress },
     ]),
   );
+}
+
+const ACCOUNTS_PAGE_SIZE = 50;
+
+interface AccountFilter {
+  /** Matches names, emails, phone numbers and user ids. */
+  search?: string;
+  /** Starts at 1. */
+  page: number;
+}
+
+/**
+ * Everyone with an account, newest first. Accounts live in Clerk; anyone who
+ * has filled in their business details also has a vendor profile here.
+ */
+export async function getAccounts(filter: AccountFilter) {
+  await requireAdmin();
+  const clerk = await clerkClient();
+  const { data: users, totalCount } = await clerk.users.getUserList({
+    query: filter.search || undefined,
+    orderBy: "-created_at",
+    limit: ACCOUNTS_PAGE_SIZE,
+    offset: (filter.page - 1) * ACCOUNTS_PAGE_SIZE,
+  });
+
+  const ids = users.map((user) => user.id);
+  const [profiles, applied] =
+    ids.length === 0
+      ? [[], []]
+      : await Promise.all([
+          db.select().from(vendors).where(inArray(vendors.id, ids)),
+          db
+            .select({ vendorId: applications.vendorId, total: count() })
+            .from(applications)
+            .where(inArray(applications.vendorId, ids))
+            .groupBy(applications.vendorId),
+        ]);
+  const profileById = new Map(profiles.map((profile) => [profile.id, profile]));
+  const appliedById = new Map(applied.map((row) => [row.vendorId, row.total]));
+
+  return {
+    items: users.map((user) => ({
+      id: user.id,
+      name: user.fullName,
+      email: user.primaryEmailAddress?.emailAddress,
+      isAdmin: user.publicMetadata.role === "admin",
+      createdAt: new Date(user.createdAt),
+      lastSignInAt: user.lastSignInAt ? new Date(user.lastSignInAt) : null,
+      vendor: profileById.get(user.id),
+      applicationCount: appliedById.get(user.id) ?? 0,
+    })),
+    totalCount,
+    hasNextPage: filter.page * ACCOUNTS_PAGE_SIZE < totalCount,
+  };
+}
+
+export type Account = Awaited<ReturnType<typeof getAccounts>>["items"][number];
+
+const NOTIFICATION_LIMIT = 20;
+
+/**
+ * The newest applications and accounts. Each admin's "read up to" time is kept
+ * in their Clerk private metadata, which only our server can read or change.
+ */
+export async function getAdminNotifications(): Promise<AdminNotification[]> {
+  const admin = await requireAdmin();
+  const stored = admin.privateMetadata.notificationsReadAt;
+  const readAt = typeof stored === "string" ? new Date(stored) : null;
+  const isRead = (at: Date) => readAt !== null && at <= readAt;
+
+  const clerk = await clerkClient();
+  const [recentApplications, { data: recentUsers }] = await Promise.all([
+    db
+      .select({
+        id: applications.id,
+        status: applications.status,
+        showSlug: applications.showSlug,
+        submittedAt: applications.submittedAt,
+        businessName: vendors.businessName,
+        region: shows.region,
+      })
+      .from(applications)
+      .innerJoin(vendors, eq(vendors.id, applications.vendorId))
+      .innerJoin(shows, eq(shows.slug, applications.showSlug))
+      .orderBy(desc(applications.submittedAt), desc(applications.id))
+      .limit(NOTIFICATION_LIMIT),
+    clerk.users.getUserList({
+      orderBy: "-created_at",
+      limit: NOTIFICATION_LIMIT,
+    }),
+  ]);
+
+  const items = [
+    ...recentApplications.map((row) => ({
+      at: row.submittedAt,
+      id: `application-${row.id}`,
+      kind: "new-application" as const,
+      title: `New application: ${row.region}`,
+      body: `${row.businessName} applied for a table.`,
+      href: `/admin?status=${row.status}&show=${row.showSlug}`,
+    })),
+    ...recentUsers
+      .filter((user) => user.id !== admin.id)
+      .map((user) => {
+        const email = user.primaryEmailAddress?.emailAddress;
+        return {
+          at: new Date(user.createdAt),
+          id: `account-${user.id}`,
+          kind: "new-account" as const,
+          title: "New account",
+          body: `${user.fullName ?? email ?? "Someone"} signed up.`,
+          href: `/admin/accounts?q=${encodeURIComponent(email ?? user.id)}`,
+        };
+      }),
+  ];
+
+  return items
+    .sort((a, b) => b.at.getTime() - a.at.getTime())
+    .slice(0, NOTIFICATION_LIMIT)
+    .map(({ at, ...item }) => ({
+      ...item,
+      meta: formatDate(toIsoDate(at)),
+      read: isRead(at),
+    }));
 }

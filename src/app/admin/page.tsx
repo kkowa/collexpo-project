@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { ApplicationReviewCard } from "@/components/admin/application-review-card";
 import { FilterLinks } from "@/components/admin/filter-links";
-import { SignOutButton } from "@/components/auth/sign-out-button";
 import { ButtonLink } from "@/components/ui/button";
 import { getApplicationsToReview, getStatusCounts } from "@/lib/admin-data";
 import { requireAdmin } from "@/lib/auth";
@@ -47,9 +46,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
 
   return (
     <>
-      <AdminHeader>
-        <SignOutButton redirectUrl="/sign-in" />
-      </AdminHeader>
+      <AdminHeader />
       <main className="mx-auto w-full max-w-[1000px] flex-1 px-6 pt-10 pb-20 lg:pt-15">
         <h1 className="type-heading text-h1 lg:text-display-l">Applications</h1>
         <p className="mt-2 text-body-s text-fg-secondary">
