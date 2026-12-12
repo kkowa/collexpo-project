@@ -216,3 +216,13 @@ export async function getAdminNotifications(): Promise<AdminNotification[]> {
       read: isRead(at),
     }));
 }
+
+/** How many applications each show has, by show slug. */
+export async function getApplicationCountsByShow() {
+  await requireAdmin();
+  const rows = await db
+    .select({ showSlug: applications.showSlug, total: count() })
+    .from(applications)
+    .groupBy(applications.showSlug);
+  return new Map(rows.map(({ showSlug, total }) => [showSlug, total]));
+}
