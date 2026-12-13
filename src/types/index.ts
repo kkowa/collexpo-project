@@ -71,7 +71,3 @@ export interface FloorRow {
   left: FloorTable[];
   right: FloorTable[];
 }
-
-export interface Session {
-  vendor: VendorProfile;
-}

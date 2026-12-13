@@ -4,6 +4,7 @@ import { HoldTimer } from "@/components/payment/hold-timer";
 import { OrderSummary } from "@/components/payment/order-summary";
 import { PaymentForm } from "@/components/payment/payment-form";
 import { BackLink } from "@/components/ui/back-link";
+import { requireSignIn } from "@/lib/auth";
 import { getApplication, getFloorPlan, getShow } from "@/lib/data";
 import { parseTableSelection } from "@/lib/table-selection";
 
@@ -13,6 +14,7 @@ export default async function PaymentPage({
   params,
   searchParams,
 }: PageProps<"/shows/[slug]/payment">) {
+  await requireSignIn();
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const [show, application, rows] = await Promise.all([
     getShow(slug),
