@@ -1,8 +1,8 @@
-import { currentUser } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { isAdmin, isSignedIn } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "No admin access",
@@ -10,10 +10,9 @@ export const metadata: Metadata = {
 };
 
 export default async function NoAccessPage() {
-  const user = await currentUser();
-  if (!user) redirect("/admin/sign-in");
+  if (!(await isSignedIn())) redirect("/admin/sign-in");
   // The role may have been granted since they were sent here.
-  if (user.publicMetadata.role === "admin") redirect("/admin");
+  if (await isAdmin()) redirect("/admin");
 
   return (
     <>

@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import type { Application, NotifyChannel, Show, VendorProfile } from "@/types";
+import { submitApplication } from "@/lib/actions";
+import { CATEGORIES } from "@/lib/options";
 import { BackLink } from "@/components/ui/back-link";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ChipGroup } from "@/components/ui/chip-group";
 import { TextAreaField, TextField } from "@/components/ui/text-field";
-import { ApplicationStatusView } from "./application-status-view";
 import { ShowPriceCard } from "./show-price-card";
 import { TableCounter } from "./table-counter";
 
@@ -18,20 +19,10 @@ const TABLE_TYPES: { value: Application["tableType"]; label: string }[] = [
   { value: "any", label: "No preference" },
 ];
 
-const CATEGORIES = [
-  "Pokémon",
-  "Yu-Gi-Oh!",
-  "One Piece",
-  "Lorcana",
-  "Other TCG",
-  "Singles",
-  "Sealed product",
-  "Graded slabs",
-  "Japanese imports",
-  "Vintage",
-  "Accessories",
-  "Sports cards",
-].map((name) => ({ value: name, label: name }));
+const CATEGORY_OPTIONS = CATEGORIES.map((name) => ({
+  value: name,
+  label: name,
+}));
 
 const POWER: { value: "no" | "yes"; label: string }[] = [
   { value: "no", label: "No" },
@@ -54,32 +45,19 @@ export function ApplicationForm({
   const [tableCount, setTableCount] = useState(1);
   const [tableType, setTableType] =
     useState<Application["tableType"]>("standard");
-  const [categories, setCategories] = useState<string[]>([]);
+  const [categories, setCategories] = useState<(typeof CATEGORIES)[number][]>([]);
   const [power, setPower] = useState<"no" | "yes">("no");
   const [notifyBy, setNotifyBy] = useState<NotifyChannel>("Email");
   const [error, setError] = useState("");
-  const [submitted, setSubmitted] = useState<Application | null>(null);
+  const [pending, startTransition] = useTransition();
 
-  // TODO: save through a Server Action once PostgreSQL is set up. Until then
-  // the confirmation is shown here and is lost when the page reloads.
-  function submit() {
-    if (categories.length === 0) {
-      setError("Choose at least one thing you're bringing.");
-      return;
-    }
-    setSubmitted({
-      showSlug: show.slug,
-      status: "in-review",
-      tableCount,
-      tableType,
-      categories,
-      notifyBy,
+  function submit(form: FormData) {
+    setError("");
+    startTransition(async () => {
+      // Redirects to the status page unless something needs fixing.
+      const result = await submitApplication(show.slug, form);
+      if (result) setError(result.error);
     });
-    window.scrollTo({ top: 0 });
-  }
-
-  if (submitted) {
-    return <ApplicationStatusView show={show} application={submitted} />;
   }
 
   return (
@@ -111,7 +89,11 @@ export function ApplicationForm({
                   </p>
                 )}
               </div>
-              <ButtonLink href="/bookings" variant="secondary" size="sm">
+              <ButtonLink
+                href={`/profile?redirect_url=/shows/${show.slug}/apply`}
+                variant="secondary"
+                size="sm"
+              >
                 Edit profile
               </ButtonLink>
             </Card>
@@ -119,7 +101,7 @@ export function ApplicationForm({
               <form
                 onSubmit={(event) => {
                   event.preventDefault();
-                  submit();
+                  submit(new FormData(event.currentTarget));
                 }}
                 className="space-y-6"
               >
@@ -131,26 +113,18 @@ export function ApplicationForm({
                   selected={[tableType]}
                   onChange={([value]) => setTableType(value)}
                 />
-                <div>
-                  <ChipGroup
-                    legend="What are you bringing?"
-                    name="categories"
-                    options={CATEGORIES}
-                    selected={categories}
-                    onChange={(value) => {
-                      setCategories(value);
-                      setError("");
-                    }}
-                    multiple
-                  />
-                  <p role="alert" className="text-body-s text-highlight">
-                    {error}
-                  </p>
-                </div>
+                <ChipGroup
+                  legend="What are you bringing?"
+                  name="categories"
+                  options={CATEGORY_OPTIONS}
+                  selected={categories}
+                  onChange={setCategories}
+                  multiple
+                />
                 <div className="grid gap-6 sm:grid-cols-2">
                   <ChipGroup
                     legend="Need power?"
-                    name="power"
+                    name="needsPower"
                     options={POWER}
                     selected={[power]}
                     onChange={([value]) => setPower(value)}
@@ -159,12 +133,14 @@ export function ApplicationForm({
                     label="Want to be near another vendor?"
                     name="nearVendor"
                     placeholder="Business name (optional)"
+                    maxLength={100}
                   />
                 </div>
                 <TextAreaField
                   label="Anything else we should know?"
                   name="notes"
                   placeholder="e.g. Bringing a lit display cabinet, need to bump in early"
+                  maxLength={1000}
                 />
                 <ChipGroup
                   legend="Tell me the decision by"
@@ -185,7 +161,15 @@ export function ApplicationForm({
                     a table, and I only pay if I&apos;m approved.
                   </span>
                 </label>
-                <Button type="submit">Send application →</Button>
+                <p
+                  role="alert"
+                  className="text-body-s text-highlight empty:hidden"
+                >
+                  {error}
+                </p>
+                <Button type="submit" disabled={pending}>
+                  Send application →
+                </Button>
               </form>
             </Card>
           </div>

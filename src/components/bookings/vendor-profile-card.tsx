@@ -1,8 +1,28 @@
 import type { VendorProfile } from "@/types";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
-export function VendorProfileCard({ vendor }: { vendor: VendorProfile }) {
+const EDIT_HREF = "/profile?redirect_url=/bookings";
+
+export function VendorProfileCard({
+  vendor,
+}: {
+  vendor: VendorProfile | null;
+}) {
+  if (!vendor) {
+    return (
+      <Card accent="keyline">
+        <h2 className="type-heading text-h2">Vendor profile</h2>
+        <p className="mt-3 mb-5 text-body-s">
+          Add your business details once and reuse them for every show.
+        </p>
+        <ButtonLink href={EDIT_HREF} size="sm">
+          Set up profile
+        </ButtonLink>
+      </Card>
+    );
+  }
+
   return (
     <Card accent="keyline">
       <p className="type-label text-label-m text-fg-secondary">
@@ -24,10 +44,9 @@ export function VendorProfileCard({ vendor }: { vendor: VendorProfile }) {
           </li>
         ))}
       </ul>
-      {/* The design has no edit screen yet. */}
-      <Button variant="secondary" size="sm" disabled>
+      <ButtonLink href={EDIT_HREF} variant="secondary" size="sm">
         Edit profile
-      </Button>
+      </ButtonLink>
     </Card>
   );
 }

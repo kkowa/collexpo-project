@@ -1,5 +1,5 @@
 import { getNotifications } from "@/lib/data";
-import { isSignedIn } from "@/lib/auth";
+import { isAdmin, isSignedIn } from "@/lib/auth";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { ButtonLink } from "@/components/ui/button";
 import { Logo } from "./logo";
@@ -9,7 +9,9 @@ import { NotificationsMenu } from "./notifications-menu";
 
 export async function SiteHeader() {
   const signedIn = await isSignedIn();
-  const notifications = signedIn ? await getNotifications() : [];
+  const [notifications, admin] = signedIn
+    ? await Promise.all([getNotifications(), isAdmin()])
+    : [[], false];
 
   const accountAction = signedIn ? (
     <SignOutButton />
@@ -25,12 +27,12 @@ export async function SiteHeader() {
         <Logo />
         <div className="flex items-center gap-2 lg:gap-7">
           <nav aria-label="Main" className="hidden gap-8 lg:flex">
-            <NavLinks signedIn={signedIn} />
+            <NavLinks signedIn={signedIn} admin={admin} />
           </nav>
-          {signedIn && <NotificationsMenu initial={notifications} />}
+          {signedIn && <NotificationsMenu notifications={notifications} />}
           <div className="hidden lg:block">{accountAction}</div>
           <MobileMenu>
-            <NavLinks signedIn={signedIn} />
+            <NavLinks signedIn={signedIn} admin={admin} />
             {accountAction}
           </MobileMenu>
         </div>

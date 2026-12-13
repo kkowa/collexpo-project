@@ -1,0 +1,25 @@
+# The local development database. The app itself runs with `npm run dev`.
+services:
+  db:
+    image: postgres:18
+    environment:
+      # For local use only, so it's fine that these are in git.
+      POSTGRES_USER: collexpo
+      POSTGRES_PASSWORD: collexpo
+      POSTGRES_DB: collexpo
+    ports:
+      # Only reachable from this computer. 5433 avoids clashing with a
+      # PostgreSQL that's already installed on 5432.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      # PostgreSQL 18 images keep data here, not in the older .../data folder.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # Uses TCP, which only answers once first-time setup has finished.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "collexpo"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  db-data:

@@ -1,5 +1,6 @@
+import { MAX_TABLES } from "@/lib/options";
+
 const MIN = 1;
-const MAX = 4;
 
 export function TableCounter({
   value,
@@ -19,6 +20,7 @@ export function TableCounter({
       >
         How many tables?
       </p>
+      <input type="hidden" name="tableCount" value={value} />
       <div className="type-heading inline-flex h-12.5 items-center rounded-md border border-line-input bg-page">
         <button
           type="button"
@@ -35,7 +37,7 @@ export function TableCounter({
         <button
           type="button"
           aria-label="Add a table"
-          disabled={value >= MAX}
+          disabled={value >= MAX_TABLES}
           onClick={() => onChange(value + 1)}
           className={buttonClass}
         >

@@ -3,7 +3,13 @@ import Link from "next/link";
 const linkClass =
   "type-label py-2 text-label-m transition-colors hover:text-highlight";
 
-export function NavLinks({ signedIn }: { signedIn: boolean }) {
+export function NavLinks({
+  signedIn,
+  admin,
+}: {
+  signedIn: boolean;
+  admin: boolean;
+}) {
   return (
     <>
       <Link href="/shows" className={linkClass}>
@@ -21,6 +27,11 @@ export function NavLinks({ signedIn }: { signedIn: boolean }) {
       <Link href={signedIn ? "/bookings" : "/sign-in"} className={linkClass}>
         {signedIn ? "My bookings" : "Account"}
       </Link>
+      {admin && (
+        <Link href="/admin" className={linkClass}>
+          Admin
+        </Link>
+      )}
     </>
   );
 }

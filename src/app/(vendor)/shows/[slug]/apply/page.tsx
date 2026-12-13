@@ -9,8 +9,8 @@ export const metadata: Metadata = { title: "Apply for a table" };
 export default async function ApplyPage({
   params,
 }: PageProps<"/shows/[slug]/apply">) {
-  const vendor = await requireVendor();
   const { slug } = await params;
+  const vendor = await requireVendor(`/shows/${slug}/apply`);
   const [show, application] = await Promise.all([
     getShow(slug),
     getApplication(slug),

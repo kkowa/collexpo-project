@@ -1,7 +1,6 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
-import type { VendorProfile } from "@/types";
-import { vendor as sampleVendor } from "./mock-data";
+import { getVendorProfile } from "./data";
 
 export async function isSignedIn() {
   return (await auth()).userId !== null;
@@ -19,18 +18,22 @@ export async function requireSignIn() {
 }
 
 /**
- * The signed-in vendor. Name and email come from Clerk. The business details
- * are sample data until vendor profiles are stored in PostgreSQL.
+ * The signed-in vendor's profile. Vendors who haven't filled it in are sent to
+ * do that first, then on to `returnPath`.
  */
-export async function requireVendor(): Promise<VendorProfile> {
+export async function requireVendor(returnPath: string) {
   await requireSignIn();
+  const vendor = await getVendorProfile();
+  if (!vendor) {
+    redirect(`/profile?redirect_url=${encodeURIComponent(returnPath)}`);
+  }
+  return vendor;
+}
+
+/** For choosing what to show. To protect something, use requireAdmin(). */
+export async function isAdmin() {
   const user = await currentUser();
-  const email = user?.primaryEmailAddress?.emailAddress ?? "";
-  return {
-    ...sampleVendor,
-    contactName: user?.fullName ?? email,
-    email,
-  };
+  return user?.publicMetadata.role === "admin";
 }
 
 /**
@@ -43,6 +46,6 @@ export async function requireVendor(): Promise<VendorProfile> {
 export async function requireAdmin() {
   const user = await currentUser();
   if (!user) redirect("/admin/sign-in");
-  if (user.publicMetadata.role !== "admin") redirect("/admin/no-access");
+  if (!(await isAdmin())) redirect("/admin/no-access");
   return user;
 }
