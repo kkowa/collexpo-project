@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LoadingBar } from "@/components/layout/loading-bar";
 import { Logo } from "@/components/layout/logo";
 
 export function AdminHeader({ children }: { children?: ReactNode }) {
@@ -13,7 +14,7 @@ export function AdminHeader({ children }: { children?: ReactNode }) {
         </div>
         {children}
       </div>
-      <div aria-hidden className="keyline h-[3px]" />
+      <LoadingBar />
     </header>
   );
 }

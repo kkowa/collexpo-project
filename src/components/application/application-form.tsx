@@ -11,6 +11,7 @@ import { ChipGroup } from "@/components/ui/chip-group";
 import { TextAreaField, TextField } from "@/components/ui/text-field";
 import { ShowPriceCard } from "./show-price-card";
 import { TableCounter } from "./table-counter";
+import { useShowLoading } from "@/lib/loading";
 
 const TABLE_TYPES: { value: Application["tableType"]; label: string }[] = [
   { value: "standard", label: "Standard" },
@@ -50,6 +51,7 @@ export function ApplicationForm({
   const [notifyBy, setNotifyBy] = useState<NotifyChannel>("Email");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
+  useShowLoading(pending);
 
   function submit(form: FormData) {
     setError("");

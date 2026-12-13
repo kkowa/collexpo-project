@@ -3,14 +3,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthPanel } from "@/components/auth/auth-panel";
 import { SiteHeader } from "@/components/layout/site-header";
-import { getReturnPath } from "@/lib/return-path";
+import { getAfterSignInPath, getReturnPath } from "@/lib/return-path";
 
 export const metadata: Metadata = { title: "Sign in" };
 
 export default async function SignInPage({
   searchParams,
 }: PageProps<"/sign-in/[[...sign-in]]">) {
-  const returnPath = getReturnPath((await searchParams).redirect_url);
+  const { redirect_url: redirectUrl } = await searchParams;
+  const returnPath = getReturnPath(redirectUrl);
 
   return (
     <>
@@ -18,7 +19,7 @@ export default async function SignInPage({
       <AuthPanel
         sticker="Vendor account"
         heading={["Welcome back."]}
-        intro="Check your applications, pick your tables and see your bookings."
+        intro="Check your applications, pick your tables and see your bookings. The Collexpo team signs in here too."
       >
         {/*
           Clerk's wrappers use `contents`, so its "Create an account" link and
@@ -29,7 +30,9 @@ export default async function SignInPage({
             path="/sign-in"
             signUpUrl="/sign-up"
             withSignUp={false}
-            fallbackRedirectUrl="/shows"
+            // Admins sign in here too. This checks the role and sends them
+            // on to /admin.
+            forceRedirectUrl={getAfterSignInPath(redirectUrl)}
             signUpFallbackRedirectUrl="/shows"
             appearance={{
               elements: {
@@ -50,7 +53,7 @@ export default async function SignInPage({
           <Link
             href={{
               pathname: "/forgot-password",
-              query: { redirect_url: returnPath },
+              query: redirectUrl ? { redirect_url: returnPath } : {},
             }}
             className="order-2 py-5 pr-6 text-body-s text-fg-secondary hover:text-fg sm:text-body-m lg:pr-8"
           >

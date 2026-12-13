@@ -1,6 +1,8 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Barlow, Barlow_Condensed } from "next/font/google";
+import { NavigationEnd } from "@/components/layout/navigation-end";
 import { clerkAppearance, clerkLocalization } from "@/lib/clerk-appearance";
 import "./globals.css";
 
@@ -41,6 +43,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           localization={clerkLocalization}
         >
           {children}
+          <Suspense>
+            <NavigationEnd />
+          </Suspense>
         </ClerkProvider>
       </body>
     </html>

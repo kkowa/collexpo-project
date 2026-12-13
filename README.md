@@ -34,7 +34,7 @@ running.
 
 1. Sign up at `/sign-up`, then apply for Sydney. You fill in a vendor profile
    first.
-2. Make an account an admin (see below), sign in at `/admin/sign-in` and approve
+2. Make an account an admin (see below), sign in at `/sign-in` and approve
    the application.
 3. Sign in as the vendor again, pick a table and continue to payment. Payments
    aren't connected, so it stops there.
@@ -47,9 +47,17 @@ Before opening a pull request, run `npm run typecheck`, `npm run lint` and
 
 ## Authentication (Clerk)
 
-- Vendors use `/sign-in`, `/sign-up` and `/forgot-password`.
-- Admins use `/admin/sign-in`. To make someone an admin, open their user in the
+- Everyone signs in at `/sign-in`. Vendors sign up at `/sign-up`, and anyone
+  can reset their password at `/forgot-password`.
+- After signing in, `/after-sign-in` sends people back to the page they were
+  heading to. Otherwise, admins go to `/admin` and vendors go to `/shows`.
+- To make someone an admin, open their user in the
   Clerk Dashboard and set their **public** metadata to `{ "role": "admin" }`.
+- So the site header can tell admins apart without calling Clerk on every page,
+  add the role to the session token: in the Clerk Dashboard, open
+  **Sessions → Customize session token** and set it to
+  `{ "metadata": "{{user.public_metadata}}" }`. Without this it still works,
+  but each signed-in page makes an extra call to Clerk.
 
 Every vendor page calls `requireSignIn()` or `requireVendor()`, and every admin
 page calls `requireAdmin()`, all from `src/lib/auth.ts`.

@@ -10,3 +10,13 @@ export function getReturnPath(redirectUrl: string | string[] | undefined) {
   const { pathname, search } = new URL(redirectUrl, base);
   return `/${pathname.replace(/^\/+/, "")}${search}`;
 }
+
+/**
+ * Where to go once signed in. It passes through /after-sign-in, which sends
+ * admins with no page to return to on to /admin.
+ */
+export function getAfterSignInPath(redirectUrl: string | string[] | undefined) {
+  if (typeof redirectUrl !== "string") return "/after-sign-in";
+  const query = new URLSearchParams({ redirect_url: getReturnPath(redirectUrl) });
+  return `/after-sign-in?${query}`;
+}
