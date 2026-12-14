@@ -1,4 +1,5 @@
 import "./load-env";
+import { layoutTables } from "./floor-layout";
 import { floorTables, shows } from "./schema";
 
 // Adds the 2027 shows and their floor plans from the Figma file. Rows that
@@ -64,26 +65,16 @@ const SHOWS: (typeof shows.$inferInsert)[] = [
   },
 ];
 
-const ROWS = [
-  { row: "A", type: "premium", count: 10, booked: [3, 4] },
-  { row: "B", type: "standard", count: 14, booked: [2, 9, 10] },
-  { row: "C", type: "standard", count: 14, booked: [5, 6, 11] },
-  { row: "D", type: "standard", count: 14, booked: [1, 7, 8, 12] },
-  { row: "E", type: "double", count: 6, booked: [2, 5] },
-] as const;
+// Tables the organisers have set aside, by row. The same at every show.
+const BOOKED = {
+  A: [3, 4],
+  B: [2, 9, 10],
+  C: [5, 6, 11],
+  D: [1, 7, 8, 12],
+  E: [2, 5],
+};
 
-const TABLES = SHOWS.flatMap(({ slug }) =>
-  ROWS.flatMap(({ row, type, count, booked }) =>
-    Array.from({ length: count }, (_, index) => ({
-      showSlug: slug,
-      row,
-      number: index + 1,
-      type,
-      leftOfAisle: index < count / 2,
-      booked: (booked as readonly number[]).includes(index + 1),
-    })),
-  ),
-);
+const TABLES = SHOWS.flatMap(({ slug }) => layoutTables(slug, BOOKED));
 
 async function seed() {
   // Imported here because it needs the variables loaded above.

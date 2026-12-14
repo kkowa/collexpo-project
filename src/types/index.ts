@@ -59,6 +59,12 @@ export interface VendorNotification {
   read: boolean;
 }
 
+export interface AdminNotification extends Omit<VendorNotification, "kind"> {
+  kind: "new-application" | "new-account";
+}
+
+export type AppNotification = VendorNotification | AdminNotification;
+
 export interface FloorTable {
   id: string;
   type: TableType;

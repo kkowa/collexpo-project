@@ -8,26 +8,35 @@ import {
   useRef,
   useState,
 } from "react";
-import type { VendorNotification } from "@/types";
+import type { AppNotification } from "@/types";
 import { BellIcon } from "@/components/ui/icons";
 import { markNotificationsRead } from "@/lib/actions";
 import { useDismiss } from "./use-dismiss";
 
 const KINDS: Record<
-  VendorNotification["kind"],
+  AppNotification["kind"],
   { symbol: string; className: string }
 > = {
   approved: { symbol: "✓", className: "bg-highlight" },
   declined: { symbol: "×", className: "bg-fg-secondary" },
   waitlist: { symbol: "…", className: "bg-fg" },
   received: { symbol: "↑", className: "bg-info" },
+  "new-application": { symbol: "↑", className: "bg-info" },
+  "new-account": { symbol: "+", className: "bg-pink" },
 };
+
+interface NotificationsMenuProps {
+  notifications: AppNotification[];
+  /** A Server Action that marks everything up to now as read. */
+  markRead?: () => Promise<void>;
+  emptyText?: string;
+}
 
 export function NotificationsMenu({
   notifications,
-}: {
-  notifications: VendorNotification[];
-}) {
+  markRead = markNotificationsRead,
+  emptyText = "Nothing yet. Updates on your applications show up here.",
+}: NotificationsMenuProps) {
   const [items, setItems] = useOptimistic(notifications);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -68,7 +77,7 @@ export function NotificationsMenu({
               onClick={() =>
                 startTransition(async () => {
                   setItems(items.map((item) => ({ ...item, read: true })));
-                  await markNotificationsRead();
+                  await markRead();
                 })
               }
               className="text-body-s text-fg-secondary enabled:hover:text-fg disabled:opacity-50"
@@ -78,7 +87,7 @@ export function NotificationsMenu({
           </div>
           {items.length === 0 && (
             <p className="border-t border-line p-4 text-body-s text-fg-secondary">
-              Nothing yet. Updates on your applications show up here.
+              {emptyText}
             </p>
           )}
           <ul>
