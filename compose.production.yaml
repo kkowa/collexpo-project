@@ -1,0 +1,44 @@
+# The website and its database on the VPS. See "Deploy to a VPS with Docker" in
+# README.md. Secrets come from a .env file next to this one, which isn't in git.
+
+# Keeps this apart from the development database in compose.yaml.
+name: collexpo-production
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: collexpo
+      # Only used when the database is first created.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: collexpo
+    ports:
+      # Only reachable from the VPS itself, or through an SSH tunnel.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # Uses TCP, which only answers once first-time setup has finished.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "collexpo"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  website:
+    image: my-website:latest
+    # Loaded with `docker load`, so never look for it on Docker Hub.
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:?Set CLERK_SECRET_KEY in .env}
+      DATABASE_URL: postgresql://collexpo:${POSTGRES_PASSWORD}@db:5432/collexpo
+    ports:
+      # A web server with HTTPS forwards visitors here.
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  db-data:

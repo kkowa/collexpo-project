@@ -1,0 +1,12 @@
+.git
+.claude
+.clerk
+.next
+node_modules
+*.tsbuildinfo
+*.tar.gz
+*.dump
+*.pem
+
+# Secrets are given to the container when it starts, never built into the image.
+.env*

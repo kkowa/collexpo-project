@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The Dockerfile sets this to get a small, self-contained server.
+  output: process.env.BUILD_STANDALONE ? "standalone" : undefined,
   async redirects() {
     return [
       {

@@ -84,6 +84,105 @@ It runs in Docker, set up by `compose.yaml`. Everyone has their own copy.
 
 Admins review applications at `/admin`.
 
+## Deploy to a VPS with Docker
+
+`Dockerfile` builds the website into an image called `my-website`.
+`compose.production.yaml` runs it on the VPS next to its own PostgreSQL
+database. On Windows, use Git Bash for the commands on your computer, because
+PowerShell can corrupt the files.
+
+### First time
+
+1. On the VPS, install Docker and make a folder for the site:
+
+   ```bash
+   apt update && apt upgrade -y
+   curl -fsSL https://get.docker.com | sh
+
+   docker --version
+   docker compose version
+
+   mkdir -p /root/collexpo
+   ```
+
+2. On your computer, build the image and export a copy of your local database,
+   which must be running:
+
+   ```bash
+   docker build --build-arg NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=YOUR_KEY -t my-website:latest .
+   docker save my-website:latest | gzip > my-website.tar.gz
+   docker compose exec -T db pg_dump -U collexpo -d collexpo --format=custom > collexpo.dump
+   ```
+
+3. Copy everything to the VPS:
+
+   ```bash
+   scp my-website.tar.gz collexpo.dump root@YOUR_VPS_IP:/root/collexpo/
+   scp compose.production.yaml root@YOUR_VPS_IP:/root/collexpo/compose.yaml
+   ```
+
+4. On the VPS, create the `.env` file with a random database password, then
+   open it and fill in `CLERK_SECRET_KEY`. Do this only once: the database keeps
+   the password it was created with.
+
+   ```bash
+   cd /root/collexpo
+   (umask 077 && printf 'POSTGRES_PASSWORD=%s\nCLERK_SECRET_KEY=\n' "$(openssl rand -hex 24)" > .env)
+   nano .env
+   ```
+
+5. Load the image, start the empty database, copy the data in, then start the
+   website:
+
+   ```bash
+   docker load < my-website.tar.gz
+   docker compose up --detach --wait db
+   docker compose exec -T db pg_restore -U collexpo -d collexpo --single-transaction < collexpo.dump
+   docker compose up --detach
+   ```
+
+   If `pg_restore` fails, nothing is saved, so it's safe to fix and run again.
+   It fails on purpose if the tables already exist.
+
+6. Check it with `curl -I http://127.0.0.1:3000`. It's only reachable from the
+   VPS itself until a web server with HTTPS, such as Caddy or nginx, forwards
+   visitors to port 3000.
+
+Vendors are matched to their Clerk user ID, and Clerk's production keys have
+different users from its development keys. If you switch to production keys,
+vendors and applications from development won't belong to anyone. To start
+without them, skip `collexpo.dump` and `pg_restore`. Once the database is
+running, create the tables and add the shows as below, then run
+`npm run db:seed` the same way.
+
+### Updating it
+
+For a new version of the website, build, save and copy the image again, then run
+`docker load < my-website.tar.gz && docker compose up --detach` on the VPS.
+
+If `drizzle/` has new migrations, apply them before starting the new version.
+Open a tunnel to the VPS database and leave it running:
+
+```bash
+ssh -N -L 5434:127.0.0.1:5432 root@YOUR_VPS_IP
+```
+
+Then, in a second Git Bash window, using the password from the VPS `.env` file:
+
+```bash
+DATABASE_URL=postgresql://collexpo:YOUR_DB_PASSWORD@127.0.0.1:5434/collexpo npm run db:migrate
+```
+
+### Backups
+
+Nothing backs up the database automatically. To save a copy, run this on the VPS
+and keep the file somewhere else:
+
+```bash
+cd /root/collexpo
+docker compose exec -T db pg_dump -U collexpo -d collexpo --format=custom > backup-$(date +%F).dump
+```
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

@@ -20,6 +20,10 @@
 # production
 /build
 
+# exported Docker image and database copies
+/*.tar.gz
+/*.dump
+
 # misc
 .DS_Store
 *.pem
